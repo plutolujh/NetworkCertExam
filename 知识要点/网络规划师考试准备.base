@@ -1,0 +1,89 @@
+filters:
+  and:
+    - file.inFolder("NetworkCertExam/知识要点")
+    - file.ext == "md"
+    - 科目 != "总览"
+formulas:
+  重要度排序: if(重要度 == "必考", 1, if(重要度 == "高频", 2, 3))
+  掌握图标: if(掌握状态 == "已掌握", "✅", if(掌握状态 == "巩固中", "🔶", "⬜"))
+  距上次复习天数: if(复习日期, (today() - date(复习日期)).days, "")
+properties:
+  note.科目:
+    displayName: 科目
+  note.模块:
+    displayName: 模块
+  note.重要度:
+    displayName: 重要度
+  note.掌握状态:
+    displayName: 掌握状态
+  note.复习日期:
+    displayName: 上次复习
+  note.关联真题:
+    displayName: 关联真题
+  formula.掌握图标:
+    displayName: 标记
+  formula.重要度排序:
+    displayName: 重要度权重
+  formula.距上次复习天数:
+    displayName: 距复习天数
+views:
+  - type: table
+    name: 全部要点
+    groupBy:
+      property: 科目
+      direction: ASC
+    groupOrder:
+      - 综合知识
+      - 案例分析
+      - 论文
+    order:
+      - file.name
+      - 科目
+      - 模块
+      - 重要度
+      - 掌握状态
+      - 复习日期
+    sort:
+      - property: formula.重要度排序
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: cards
+    name: 待强化
+    filters:
+      and:
+        - 掌握状态 != "已掌握"
+    order:
+      - formula.掌握图标
+      - file.name
+      - 重要度
+      - 模块
+      - 掌握状态
+    sort:
+      - property: formula.重要度排序
+        direction: ASC
+  - type: kanban
+    name: 掌握进度看板
+    groupBy:
+      property: 掌握状态
+      direction: ASC
+    groupOrder:
+      - 待掌握
+      - 巩固中
+      - 已掌握
+    order:
+      - file.name
+      - 科目
+      - 重要度
+      - 复习日期
+  - type: table
+    name: 论文专项
+    filters:
+      and:
+        - 科目 == "论文"
+    order:
+      - file.name
+      - 模块
+      - 重要度
+      - 掌握状态
+      - 复习日期
