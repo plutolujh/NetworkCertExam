@@ -1,6 +1,6 @@
 filters:
   and:
-    - file.inFolder("NetworkCertExam/知识要点")
+    - file.inFolder("知识要点")
     - file.ext == "md"
     - 科目 != "总览"
 formulas:
